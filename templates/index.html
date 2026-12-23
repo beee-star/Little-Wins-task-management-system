@@ -1,1 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f2"><meta name="description" content="A thoughtful space to organize chores, household plans and everyday wins.">
+  <title>Little Wins — Home, made lighter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="Little Wins home"><span class="brand-mark">✳</span><span>little wins</span></a>
+    <div class="side-label">WORKSPACE</div>
+    <div class="workspace-select-wrap side-workspace"><label for="workspace-select">CURRENT SPACE</label><select id="workspace-select"><option value="personal">My personal space</option></select><div class="workspace-quick-actions"><button type="button" id="create-household">＋ Create</button><button type="button" id="join-household">Join code</button></div></div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-view="overview"><span>⌂</span> Overview</button>
+      <button class="nav-item" data-view="chores"><span>☷</span> My chores <b id="nav-chore-count">0</b></button>
+      <button class="nav-item" data-view="calendar"><span>▦</span> Calendar</button>
+      <div class="side-label nav-group-label">HOUSEHOLD</div>
+      <button class="nav-item household-nav" data-view="members"><span>♧</span> Members</button>
+      <button class="nav-item household-nav" data-view="shopping"><span>▣</span> Shopping list</button>
+      <button class="nav-item household-nav" data-view="budget"><span>◈</span> Household budget</button>
+      <div class="side-label nav-group-label">YOUR SPACE</div>
+      <button class="nav-item" data-view="activity"><span>◷</span> Activity</button>
+      <button class="nav-item" data-view="settings"><span>⚙</span> Settings</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="mini-profile"><div class="avatar">{{ user.name[:1]|upper }}</div><div class="profile-copy"><strong id="sidebar-user-name">{{ user.name }}</strong><small>{{ user.email }}</small></div></div><form method="post" action="{{ url_for('logout') }}"><button class="signout-button" type="submit">↗ Sign out</button></form></div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar"><div><p class="top-kicker">YOUR HOME, ONE STEP AT A TIME</p><h1 id="page-title">A little progress goes a long way.</h1></div><div class="topbar-right"><span class="today-label" id="today-label"></span><button class="icon-button" id="theme-toggle" title="Toggle theme" aria-label="Toggle theme">◐</button><button class="top-avatar profile-trigger" id="profile-button" type="button" aria-label="Open profile settings" title="Profile settings">{{ user.name[:1]|upper }}</button></div></header>
+    <div class="workspace-message" id="workspace-message" aria-live="polite"></div>
+
+    <section class="view active" id="view-overview">
+      <div class="welcome-banner"><div><span class="banner-tag">A FRESH LITTLE START ✦</span><h2>Make room for <em>the good stuff.</em></h2><p>Small chores, steady progress. You’re doing better than you think.</p></div><div class="banner-art" aria-hidden="true">✿</div></div>
+      <div class="stats-grid">
+        <article class="stat-card stat-highlight"><div class="stat-top"><span>Chores completed</span><span class="stat-icon">✓</span></div><strong id="stat-done">0</strong><small>Out of <span id="stat-total">0</span> total chores</small><div class="mini-progress"><i id="stat-progress"></i></div></article>
+        <article class="stat-card"><div class="stat-top"><span>Still to do</span><span class="stat-icon soft">☷</span></div><strong id="stat-pending">0</strong><small>Little steps waiting for you</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Past due</span><span class="stat-icon rose">◷</span></div><strong id="stat-overdue">0</strong><small>Tasks that need a look</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Win points</span><span class="stat-icon gold">✦</span></div><strong id="stat-points">0</strong><small>10 points for every completed chore</small></article>
+      </div>
+      <div class="overview-grid"><article class="panel"><div class="panel-heading"><div><p class="eyebrow">YOUR MOMENTUM</p><h3>Completion overview</h3></div><span class="period-chip">All time</span></div><div class="completion-display"><div class="donut" id="completion-donut"><div><strong id="completion-rate">0%</strong><small>completed</small></div></div><div class="completion-legend"><p><i class="legend-dot green"></i><span>Completed</span><b id="legend-done">0</b></p><p><i class="legend-dot pale"></i><span>Remaining</span><b id="legend-pending">0</b></p></div></div></article>
+        <article class="panel"><div class="panel-heading"><div><p class="eyebrow">COMING UP</p><h3>Next little wins</h3></div><button class="link-button" data-goto="chores">View all →</button></div><div id="upcoming-list" class="compact-list"><div class="empty-small">Your upcoming chores will appear here.</div></div></article></div>
+      <div class="panel category-panel"><div class="panel-heading"><div><p class="eyebrow">WHERE IT ALL GOES</p><h3>Chores by category</h3></div></div><div id="category-breakdown" class="category-breakdown"><span class="empty-small">Add chores to see your breakdown.</span></div></div>
+    </section>
+
+    <section class="view" id="view-chores">
+      <div class="section-intro"><div><p class="eyebrow">MAKE IT HAPPEN</p><h2>Your chores</h2><p>Keep the little things moving, one task at a time.</p></div><button class="primary-button" id="show-chore-form">＋ Add a chore</button></div>
+      <form class="panel chore-form hidden" id="chore-form"><div class="panel-heading"><div><p class="eyebrow">A NEW LITTLE WIN</p><h3 id="form-title">What needs doing?</h3></div><button type="button" class="close-button" id="cancel-chore">×</button></div><input type="hidden" id="edit-chore-id"><div class="form-grid"><label class="wide-field">Chore name<input id="chore-title" maxlength="120" placeholder="e.g. Water the plants" required></label><label class="wide-field">A little note<input id="chore-description" maxlength="500" placeholder="Add helpful details (optional)"></label><label>Priority<select id="chore-priority"><option value="low">Low</option><option value="medium" selected>Normal</option><option value="high">Important</option></select></label><label>Category<select id="chore-category"><option value="cleaning">Cleaning</option><option value="cooking">Cooking</option><option value="shopping">Shopping</option><option value="maintenance">Maintenance</option><option value="laundry">Laundry</option><option value="other">Other</option></select></label><label>Due date<input id="chore-date" type="date"></label><label>Repeat<select id="chore-recurrence"><option value="none">Does not repeat</option><option value="daily">Every day</option><option value="weekly">Every week</option><option value="monthly">Every month</option></select></label><label id="assignee-wrap" class="wide-field">Assign to<select id="chore-assignee"><option value="">Unassigned</option></select></label></div><div class="form-actions"><p class="form-error" id="form-error" role="alert"></p><button class="primary-button" type="submit" id="save-chore">Save chore</button></div></form>
+      <div class="toolbar"><div class="search-wrap"><span>⌕</span><input id="chore-search" type="search" placeholder="Search your chores..."></div><select id="priority-filter" aria-label="Filter by priority"><option value="all">All priorities</option><option value="high">Important</option><option value="medium">Normal</option><option value="low">Low</option></select><div class="filters"><button class="filter-button active" data-filter="all">All</button><button class="filter-button" data-filter="active">To do</button><button class="filter-button" data-filter="completed">Done</button></div></div>
+      <div class="list-summary"><span id="chores-summary">Your chores, all in one place</span><span id="list-count">0 chores</span></div><div class="chore-list" id="chore-list"></div>
+    </section>
+
+    <section class="view" id="view-calendar"><div class="section-intro"><div><p class="eyebrow">SEE THE BIG PICTURE</p><h2>Your calendar</h2><p>Every little win, laid out across the month.</p></div><div class="calendar-controls"><button class="icon-button" id="prev-month">‹</button><strong id="calendar-month"></strong><button class="icon-button" id="next-month">›</button></div></div><div class="panel calendar-panel"><div class="calendar-grid" id="calendar-grid"></div></div><div class="panel selected-day-panel"><div class="panel-heading"><div><p class="eyebrow">YOUR DAY</p><h3 id="selected-date-title">Select a date</h3></div></div><div id="selected-day-list" class="compact-list"><span class="empty-small">Choose a day to see its chores.</span></div></div></section>
+
+    <section class="view" id="view-members"><div class="section-intro"><div><p class="eyebrow">BETTER TOGETHER</p><h2>Your household</h2><p>Meet the people making your shared space feel like home.</p></div><button class="secondary-button" id="copy-invite">Copy invite code</button></div><div class="invite-banner"><div><strong>Grow your little team</strong><p>Invite someone to join your household using your private code.</p></div><strong id="invite-code-display">—</strong></div><div class="member-grid" id="member-list"></div></section>
+
+    <section class="view" id="view-shopping"><div class="section-intro"><div><p class="eyebrow">THE HOUSEHOLD LIST</p><h2>Shopping list</h2><p>Keep the essentials in one shared place.</p></div></div><form class="panel inline-form" id="shopping-form"><input id="shopping-name" placeholder="What do you need?" maxlength="120" required><input id="shopping-quantity" placeholder="Qty" value="1" maxlength="30"><button class="primary-button" type="submit">＋ Add item</button></form><div class="panel"><div class="panel-heading"><div><p class="eyebrow">READY WHEN YOU ARE</p><h3>Things to pick up</h3></div><span class="period-chip" id="shopping-count">0 items</span></div><div id="shopping-list" class="shopping-list"></div></div></section>
+
+    <section class="view" id="view-budget"><div class="section-intro"><div><p class="eyebrow">MIND THE LITTLE THINGS</p><h2>Household budget</h2><p>Keep a simple shared record of household spending.</p></div></div><div class="budget-total panel"><div><p class="eyebrow">RECORDED SPENDING</p><strong id="expense-total">KSh 0.00</strong><small id="expense-month-label">All recorded expenses</small></div><span class="budget-icon">◈</span></div><form class="panel expense-form" id="expense-form"><div class="panel-heading"><div><p class="eyebrow">ADD AN EXPENSE</p><h3>Where did it go?</h3></div></div><div class="form-grid"><label class="wide-field">Expense name<input id="expense-title" placeholder="e.g. Electricity tokens" maxlength="120" required></label><label>Amount (KSh)<input id="expense-amount" type="number" min="0" step="0.01" placeholder="0.00" required></label><label>Category<select id="expense-category"><option>Utilities</option><option>Groceries</option><option>Transport</option><option>Maintenance</option><option>Other</option></select></label><label>Date<input id="expense-date" type="date" required></label></div><div class="form-actions"><span></span><button class="primary-button" type="submit">＋ Record expense</button></div></form><div class="panel"><div class="panel-heading"><div><p class="eyebrow">HOUSEHOLD RECORD</p><h3>Recent expenses</h3></div></div><div id="expense-list" class="expense-list"></div></div></section>
+
+    <section class="view" id="view-activity"><div class="section-intro"><div><p class="eyebrow">A TRAIL OF LITTLE WINS</p><h2>Recent activity</h2><p>See what has been happening in your space.</p></div></div><div class="panel"><div id="activity-list" class="activity-list"></div></div></section>
+
+    <section class="view" id="view-settings"><div class="section-intro"><div><p class="eyebrow">MAKE IT YOURS</p><h2>Settings</h2><p>A few details to make Little Wins feel like home.</p></div></div><div class="panel settings-panel"><div class="panel-heading"><div><p class="eyebrow">YOUR PROFILE</p><h3>Personal details</h3></div></div><form id="profile-form" class="settings-form"><label>Your name<input id="profile-name" value="{{ user.name }}" maxlength="80" required></label><label>Email address<input value="{{ user.email }}" disabled></label><button class="primary-button" type="submit">Save profile</button><p class="form-error" id="profile-message" role="status"></p></form><div class="settings-divider"></div><div class="theme-setting"><div><strong>Appearance</strong><p>Choose a look that feels right for you.</p></div><button class="secondary-button" id="settings-theme">Switch to dark mode</button></div></div></section>
+
+    <footer class="app-footer">Made for the little things that make a home. <span>✿</span></footer>
+  </main>
+</div>
+
+
+<dialog class="app-dialog" id="app-dialog" aria-labelledby="app-dialog-title">
+  <form id="app-dialog-form" method="dialog">
+    <p class="eyebrow">LITTLE WINS</p>
+    <h2 id="app-dialog-title">A quick question</h2>
+    <p class="dialog-copy" id="app-dialog-copy"></p>
+    <label class="dialog-label" id="app-dialog-label" for="app-dialog-input">Name</label>
+    <input id="app-dialog-input" class="dialog-input" type="text" maxlength="80" autocomplete="off">
+    <p class="dialog-error" id="app-dialog-error" role="alert"></p>
+    <div class="dialog-actions">
+      <button class="secondary-button" id="app-dialog-cancel" type="button">Cancel</button>
+      <button class="primary-button" id="app-dialog-submit" type="submit">Continue</button>
+    </div>
+  </form>
+</dialog>
+
+</body></html>
 
