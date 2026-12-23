@@ -1,1 +1,26 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5f0"><title>{{ 'Create account' if mode == 'register' else 'Welcome back' }} — Little Wins</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+</head><body>
+  <main class="auth-shell">
+    <a class="brand auth-brand" href="/"><span class="brand-mark">✳</span><span>little wins</span></a>
+    <section class="auth-card">
+      <p class="eyebrow">A CALMER KIND OF TO-DO LIST</p>
+      <h1>{{ 'Create your account' if mode == 'register' else 'Welcome back.' }}</h1>
+      <p class="auth-copy">{{ 'Start with your own chores. Invite your household when you are ready.' if mode == 'register' else 'Your next little win is waiting.' }}</p>
+      {% if error %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
+      <form method="post" action="{{ url_for('register_submit' if mode == 'register' else 'login_submit') }}">
+        {% if mode == 'register' %}<label for="name">Your name</label><input id="name" name="name" type="text" maxlength="80" autocomplete="name" required>{% endif %}
+        <label for="email">Email address</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
+        <label for="password">Password</label><input id="password" name="password" type="password" minlength="8" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" required>
+        <button class="add-button" type="submit">{{ 'Create account' if mode == 'register' else 'Sign in' }}</button>
+      </form>
+      <p class="auth-switch">{{ 'Already have an account?' if mode == 'register' else 'New to Little Wins?' }} <a href="{{ url_for('login' if mode == 'register' else 'register') }}">{{ 'Sign in' if mode == 'register' else 'Create an account' }}</a></p>
+    </section>
+    <p class="auth-foot">Small chores. Steady progress. ✿</p>
+  </main>
+</body></html>
 
