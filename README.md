@@ -1,6 +1,6 @@
 # Little Wins — Complete Household Management Platform
 
-Little Wins is a Flask + SQLite household productivity application. This upgraded version keeps the existing authentication and personal/shared workspace foundation and adds household collaboration, planning, tracking and budgeting tools.
+Little Wins is a  A web-based chore management platform for organising, assigning and tracking household tasks. Flask + SQLite household productivity application. This upgraded version keeps the existing authentication and personal/shared workspace foundation and adds household collaboration, planning, tracking and budgeting tools.
 
 ## Features
 
